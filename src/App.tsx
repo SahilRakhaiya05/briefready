@@ -21,11 +21,11 @@ import {
   Download,
   LockKeyhole,
 } from "lucide-react";
-import { review, tasks, kinds, statuses, type Row } from "./rules";
+import { review, tasks, kinds, statuses, type Row } from "./engine/rules";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
-import "./style.css";
+import "./styles/base.css";
 const samples = [
   {
     icon: Coffee,
@@ -741,3 +741,4 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
+

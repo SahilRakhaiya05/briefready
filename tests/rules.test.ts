@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { review, tasks } from "./rules";
+import { review, tasks } from "../src/engine/rules";
 const cases = [
   ["Build three pages and a contact form", "Three pages|Contact form"],
   ["Build a website", "Website"],
@@ -61,3 +61,4 @@ for (const [input, work, open, excluded, asset] of cases)
       if (r.quote)
         expect(input.slice(r.start, r.start + r.quote.length)).toBe(r.quote);
   });
+
