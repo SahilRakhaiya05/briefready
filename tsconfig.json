@@ -7,6 +7,5 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["*.tsx", "*.ts","api/*.ts","src","server","tests"]
+  "include": ["*.tsx", "*.ts", "api/*.ts", "src", "server", "tests"]
 }
-
