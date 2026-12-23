@@ -28,8 +28,6 @@ button,
 label,
 h3,
 nav,
-.foot,
-.eyebrow,
 .stats {
   display: flex;
   align-items: center;
@@ -114,27 +112,6 @@ header .wrap {
   margin: auto;
   padding: clamp(32px, 6vh, 74px) 0 30px;
 }
-.hero {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 0 10px 33px;
-}
-.hero img {
-  width: 37%;
-  transform: rotate(-2deg);
-}
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 2px;
-  font-weight: 800;
-  color: var(--green);
-}
-.eyebrow span {
-  width: 24px;
-  height: 2px;
-  background: currentColor;
-}
 h1,
 h2,
 h3,
@@ -155,9 +132,6 @@ p {
   line-height: 1.6;
   color: var(--muted);
 }
-.hero p {
-  font-size: 17px;
-}
 .card,
 dialog {
   background: white;
@@ -168,45 +142,11 @@ dialog {
   border-radius: 20px;
   padding: 26px;
 }
-.composer {
-  padding: 20px 28px 24px;
-}
-.composer label {
-  font-size: 17px;
-  letter-spacing: -0.35px;
-  font-weight: 700;
-}
-.composer label svg {
-  color: var(--green);
-  width: 21px;
-  height: 21px;
-}
 .muted,
-small,
-.hint,
-.foot {
+small {
   color: var(--muted);
   font-size: 13px;
   font-weight: 450;
-}
-.composer textarea {
-  height: 124px;
-  width: 100%;
-  border: 0;
-  resize: vertical;
-  padding: 8px 1px;
-  font-size: 18px;
-  line-height: 1.65;
-  background: transparent;
-  margin: 6px 0;
-}
-.hint {
-  font-size: 12px;
-}
-.bottom {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
 }
 .samples button,
 .outline {
@@ -231,14 +171,6 @@ small,
 }
 .primary:hover {
   background: #084638;
-}
-.foot {
-  justify-content: center;
-  margin: 21px 0;
-  font-size: 12px;
-}
-.foot svg {
-  width: 14px;
 }
 .workspace {
   padding: 20px 0 60px;
@@ -413,11 +345,6 @@ dialog textarea[readonly] {
   transform: translateX(-50%);
 }
 @media (max-width: 800px) {
-  .bottom {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 18px;
-  }
   .samples {
     flex-wrap: wrap;
   }
@@ -426,15 +353,6 @@ dialog textarea[readonly] {
   }
   aside {
     position: static;
-  }
-  .hero img {
-    width: 31%;
-  }
-  .wide {
-    display: none;
-  }
-  .hero p {
-    max-width: 400px;
   }
   .home {
     padding-top: 36px;
@@ -460,32 +378,12 @@ dialog textarea[readonly] {
   header button svg {
     display: none;
   }
-  .hero {
-    margin: 0 0 22px;
-    position: relative;
-  }
-  .hero img {
-    position: absolute;
-    width: 96px;
-    right: -6px;
-    top: 19vw;
-  }
-  .hero p {
-    font-size: 15px;
-  }
-  .eyebrow {
-    font-size: 10px;
-  }
   h1 {
     font-size: 13vw;
     margin: 14px 0 20px;
   }
   .card {
     padding: 16px;
-  }
-  .composer textarea {
-    font-size: 16px;
-    height: 172px;
   }
   .samples small {
     width: 100%;
@@ -496,9 +394,6 @@ dialog textarea[readonly] {
   .samples button {
     padding: 7px 9px;
     font-size: 12px;
-  }
-  .hint {
-    font-size: 10px;
   }
   .workspace h1 {
     font-size: 38px;
@@ -524,9 +419,6 @@ dialog textarea[readonly] {
   .results {
     padding-top: 0;
   }
-  .foot {
-    font-size: 11px;
-  }
   .question textarea {
     height: 110px;
   }
@@ -544,8 +436,5 @@ dialog textarea[readonly] {
   }
   .workspace .between {
     flex-wrap: wrap;
-  }
-  .hero img {
-    max-width: 24vw;
   }
 }

@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  ArrowRight,
+  Printer,
   ArrowUp,
   ArrowDown,
   Check,
@@ -11,38 +11,22 @@ import {
   ScanText,
   ShieldCheck,
   BookOpen,
-  Coffee,
-  Store,
-  Camera,
   Trash2,
   X,
   Plus,
   Pencil,
   Download,
-  LockKeyhole,
 } from "lucide-react";
-import { review, tasks, kinds, statuses, type Row } from "./engine/rules";
+import { tasks, kinds, statuses, type Row } from "./engine/rules";
 import "@fontsource-variable/dm-sans/index.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./styles/base.css";
-const samples = [
-  {
-    icon: Coffee,
-    name: "Café",
-    text: "Build a modern one-page site for our café with a menu and a contact form. We’ll send the photos. Maybe add booking. No online payments. We need it ASAP.",
-  },
-  {
-    icon: Store,
-    name: "Store",
-    text: "We need a clean website to show products but no checkout. Include a contact form. We’ll provide images by 8 June. Launch on 15 June. Maybe add a newsletter.",
-  },
-  {
-    icon: Camera,
-    name: "Portfolio",
-    text: "Create a portfolio with a gallery and a contact form. No login. I’ll send photos. A blog might come later. Launch on 1 July. Launch on 8 July.",
-  },
-];
+import { Composer, samples } from "./components/Composer";
+import { Findings } from "./components/Findings";
+import { PrintBrief } from "./components/PrintBrief";
+import { requestReview } from "./engine/request";
+import "./styles/studio.css";
 const tabs = ["Findings", "Project brief", "Client reply"];
 const icons = [ScanText, ClipboardList, MessageSquareText];
 function Modal({
@@ -86,6 +70,8 @@ function App() {
       "Thanks for the details! Before I quote, could you clarify a few things?",
     ),
     [done, tick] = useState<number[]>([]);
+  const [remote, mode] = useState(false),
+    [busy, setBusy] = useState(false);
   const active = rows.length > 0;
   const close = () => show("");
   const work = tasks(rows);
@@ -96,7 +82,10 @@ function App() {
       (r, i, a) =>
         r.status !== "Confirmed" &&
         a.findIndex(
-          (x) => x.status !== "Confirmed" && x.question === r.question,
+          (x) =>
+            x.status !== "Confirmed" &&
+            x.title === r.title &&
+            x.question === r.question,
         ) === i,
     );
   const groups = [
@@ -163,22 +152,35 @@ function App() {
     greet(
       "Thanks for the details! Before I quote, could you clarify a few things?",
     );
-    if (!keep) setText("");
+    if (!keep) {
+      setText("");
+      mode(false);
+    }
     close();
     err("");
   }
-  function start() {
+  async function start() {
     if (!text.trim() || text.length > 10000)
       return err(
         text.trim()
           ? "Shorten the message to 10,000 characters."
           : "Paste a client message or choose an example.",
       );
-    const rr = review(text);
-    set(rr);
-    sort(rr.map((_, i) => i).sort((a, b) => rr[a].rank - rr[b].rank));
+    setBusy(true);
     err("");
-    window.scrollTo(0, 0);
+    try {
+      const rr = await requestReview(text, remote);
+      set(rr);
+      sort(rr.map((_, i) => i).sort((a, b) => rr[a].rank - rr[b].rank));
+      err("");
+      window.scrollTo(0, 0);
+    } catch {
+      err(
+        "Deep review could not finish. Retry or switch to Private. Your text is still here.",
+      );
+    } finally {
+      setBusy(false);
+    }
   }
   function editor(i: number) {
     index(i);
@@ -248,106 +250,29 @@ function App() {
             ) : (
               <button className="privacy" onClick={() => show("Your privacy")}>
                 <ShieldCheck />
-                Local only
+                Privacy
               </button>
             )}
           </div>
         </div>
       </header>
       {!active ? (
-        <main className="home">
-          <section className="hero">
-            <div>
-              <div className="eyebrow">
-                <span /> PROJECT BRIEF REVIEW
-              </div>
-              <h1>
-                From client message
-                <br />
-                to <em>clear scope.</em>
-              </h1>
-              <p>
-                Spot unclear requests, build a project brief and draft
-                <br className="wide" /> the right questions before you quote.
-              </p>
-            </div>
-            <img src="/paper.svg" alt="" />
-          </section>
-          <section className="card composer">
-            <div className="between">
-              <label htmlFor="request">
-                <MessageSquareText />
-                Client message
-              </label>
-              <button
-                className="muted"
-                onClick={() => {
-                  setText("");
-                  err("");
-                  document.getElementById("request")?.focus();
-                }}
-              >
-                <Trash2 />
-                Clear
-              </button>
-            </div>
-            <textarea
-              id="request"
-              placeholder="Paste your client’s message here…"
-              spellCheck={false}
-              value={text}
-              onFocus={(e) => {
-                if (samples.some((s) => s.text === text)) e.target.select();
-              }}
-              onChange={(e) => {
-                setText(e.target.value);
-                err("");
-              }}
-            />
-            <div className="between hint">
-              <span>Remove sensitive details before pasting.</span>
-              <span>{text.length.toLocaleString("en-US")} / 10,000</span>
-            </div>
-            {error && <p role="alert">{error}</p>}
-            <div className="between bottom">
-              <div className="row samples">
-                <small>Try an example</small>
-                {samples.map((s) => (
-                  <button
-                    key={s.name}
-                    aria-pressed={s.text === text}
-                    onClick={() => {
-                      if (
-                        !text ||
-                        samples.some((t) => t.text === text) ||
-                        confirm("Replace your message with this example?")
-                      ) {
-                        setText(s.text);
-                        err("");
-                      }
-                    }}
-                  >
-                    <s.icon />
-                    {s.name}
-                  </button>
-                ))}
-              </div>
-              <button className="primary" onClick={start}>
-                Review request <ArrowRight />
-              </button>
-            </div>
-          </section>
-          <div className="foot">
-            <LockKeyhole />
-            Processed in this tab. No uploads or saved history.
-          </div>
-        </main>
+        <Composer
+          {...{ text, remote, mode, busy, error, err, start }}
+          update={setText}
+        />
       ) : (
         <main className="wrap workspace">
           <div className="between">
-            <h1>Scope review</h1>
+            <div>
+              <div className="kicker">
+                {remote ? "Deep review · Server" : "Private · On device"}
+              </div>
+              <h1>Scope review</h1>
+            </div>
             <span className="privacy" aria-live="polite">
-              {work.length} tasks · {open.length} open
+              {work.length} {work.length === 1 ? "task" : "tasks"} ·{" "}
+              {open.length} open
             </span>
           </div>
           <div className="grid">
@@ -371,6 +296,24 @@ function App() {
                   Add finding
                 </button>
               </section>
+              <div className="progress">
+                <div className="between">
+                  <b>Decisions confirmed</b>
+                  <b>
+                    {rows.length - open.length} / {rows.length}
+                  </b>
+                </div>
+                <progress
+                  aria-label="Decisions confirmed"
+                  max={rows.length}
+                  value={rows.length - open.length}
+                />
+                <p>
+                  {open.length
+                    ? qs[0]?.question
+                    : "No open questions. Check the brief before sharing."}
+                </p>
+              </div>
               <p className="muted">
                 Check the quotes before sharing. Rules can miss context. Copy
                 your work before reloading.
@@ -394,33 +337,7 @@ function App() {
               </nav>
               {tab === 0 && (
                 <>
-                  <div className="stats">
-                    {statuses.map((s) => (
-                      <span key={s} className={s}>
-                        {rows.filter((r) => r.status === s).length} {s}
-                      </span>
-                    ))}
-                  </div>
-                  {rows.map((r, i) => (
-                    <button
-                      className="finding"
-                      key={i}
-                      onClick={() => editor(i)}
-                    >
-                      <span>
-                        <b>{r.title}</b>{" "}
-                        <small>
-                          {r.kind}
-                          {r.edited ? " · Edited" : ""}
-                        </small>
-                        <span className="quote">
-                          {r.quote ? "“" + r.quote + "”" : r.question}
-                        </span>
-                      </span>
-                      <span className={r.status}>{r.status}</span>
-                      <Pencil />
-                    </button>
-                  ))}
+                  <Findings rows={rows} editor={editor} />
                 </>
               )}
               {tab === 1 && (
@@ -499,6 +416,10 @@ function App() {
                       <Download />
                       Save .txt
                     </button>
+                    <button onClick={() => window.print()}>
+                      <Printer />
+                      Print / PDF
+                    </button>
                   </div>
                 </>
               )}
@@ -529,8 +450,9 @@ function App() {
                               onChange={(e) =>
                                 set(
                                   rows.map((x) =>
-                                    x === r
-                                      ? { ...r, question: e.target.value }
+                                    x.title === r.title &&
+                                    x.question === r.question
+                                      ? { ...x, question: e.target.value }
                                       : x,
                                   ),
                                 )
@@ -579,7 +501,9 @@ function App() {
             <>
               <h3>1. Paste one request</h3>
               <p>
-                Use a short English website request or start with an example.
+                Paste a short English website or app request. Try Mobile app
+                with Deep review to see inferred features, budget and revisions.
+                Private mode stays on this device.
               </p>
               <h3>2. Check the findings</h3>
               <p>
@@ -596,9 +520,11 @@ function App() {
           )}
           {modal === "Your privacy" && (
             <p>
-              The review runs locally using rules. Your message stays in tab
-              memory. The host receives ordinary page requests. Clearing cannot
-              erase copies from your clipboard or downloaded files.
+              Private mode reviews text in this tab. Deep review sends the
+              message to our server on Vercel. The application does not save
+              requests or call external AI providers. The host may keep
+              operational logs. Clearing cannot erase copies from your clipboard
+              or downloaded files.
             </p>
           )}
           {modal === "Copy manually" && (
@@ -736,9 +662,9 @@ function App() {
           )}
         </Modal>
       )}
+      {active && <PrintBrief brief={brief} checklist={checklist} />}
       <div role="status">{toast}</div>
     </>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);
-
