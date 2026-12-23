@@ -77,7 +77,7 @@ Short English website and app requests work best. Complex lists, repeated dates 
 
 ## Team and credits
 
-**MadMax** · Sahil Ashokbhai Rakhaiya · CodeUnited India 2026 · Round 2
+**MadMax** · Sahil Rakhaiya · CodeUnited India 2026 · Round 2
 
 MadMax supplied the original concept and requirements. OpenAI Codex provided substantial assistance with implementation, design, tests, deployment and documentation. All sample requests are fictional.
 
